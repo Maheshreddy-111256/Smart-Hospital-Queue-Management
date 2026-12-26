@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Prediction History | DoctorApp{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <h2 class="mb-0"><i class="bi bi-clock-history text-primary me-2"></i>My Waiting-Time Predictions</h2>
+  <a href="{% url 'predict_waiting_time' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New prediction</a>
+</div>
+
+{% if predictions %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Made on</th><th>Department</th><th>Type</th><th>Arrival</th>
+          <th class="text-end">XGBoost</th><th class="text-end">Random Forest</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.created_at|date:"d M Y, h:i A" }}</td>
+          <td>{{ p.department }}</td>
+          <td>{{ p.patient_type }}</td>
+          <td>{{ p.arrival_time|date:"d M, h:i A" }}</td>
+          <td class="text-end fw-semibold">{% if p.xgboost_minutes is not None %}{{ p.xgboost_minutes|floatformat:0 }} min{% else %}&ndash;{% endif %}</td>
+          <td class="text-end">{% if p.random_forest_minutes is not None %}{{ p.random_forest_minutes|floatformat:0 }} min{% else %}&ndash;{% endif %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'prediction_result' p.id %}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center bg-white rounded shadow-sm p-5">
+  <div class="display-5 mb-2">⏱️</div>
+  <h4>No predictions yet</h4>
+  <p class="text-muted">Estimate your waiting time before you visit.</p>
+  <a href="{% url 'predict_waiting_time' %}" class="btn btn-primary">Predict waiting time</a>
+</div>
+{% endif %}
+{% endblock %}

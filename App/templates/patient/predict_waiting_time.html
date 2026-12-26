@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Predict Waiting Time | DoctorApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="mb-0"><i class="bi bi-hourglass-split text-primary me-2"></i>Predict Waiting Time</h2>
+        <p class="text-muted mb-0">Estimate how long you may wait, using Random Forest and XGBoost models.</p>
+      </div>
+      <a href="{% url 'prediction_history' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-clock-history me-1"></i>My predictions
+      </a>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold"><i class="bi bi-person me-2"></i>About the patient</div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for f in patient_numeric %}
+            <div class="col-md-4">
+              <label class="form-label" for="{{ f.key }}">{{ f.label }}</label>
+              <input type="number" class="form-control {% if f.error %}is-invalid{% endif %}" id="{{ f.key }}" name="{{ f.key }}"
+                     min="{{ f.min }}" max="{{ f.max }}" value="{{ f.value }}" required>
+              <div class="form-text">{{ f.help }}</div>
+              {% if f.error %}<div class="invalid-feedback">{{ f.error }}</div>{% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="col-md-4">
+              <label class="form-label" for="gender">Gender</label>
+              <select class="form-select {% if errors.gender %}is-invalid{% endif %}" id="gender" name="gender">
+                {% for g in genders %}<option value="{{ g }}" {% if values.gender == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+              </select>
+              {% if errors.gender %}<div class="invalid-feedback">{{ errors.gender }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="patient_type">Patient type</label>
+              <select class="form-select {% if errors.patient_type %}is-invalid{% endif %}" id="patient_type" name="patient_type">
+                {% for t in patient_types %}<option value="{{ t }}" {% if values.patient_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+              </select>
+              {% if errors.patient_type %}<div class="invalid-feedback">{{ errors.patient_type }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="department">Hospital department</label>
+              <select class="form-select {% if errors.department %}is-invalid{% endif %}" id="department" name="department">
+                {% for d in departments %}<option value="{{ d }}" {% if values.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+              </select>
+              {% if errors.department %}<div class="invalid-feedback">{{ errors.department }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="arrival_time">Arrival date &amp; time</label>
+              <input type="datetime-local" class="form-control {% if errors.arrival_time %}is-invalid{% endif %}"
+                     id="arrival_time" name="arrival_time" value="{{ values.arrival_time }}" required>
+              {% if errors.arrival_time %}<div class="invalid-feedback">{{ errors.arrival_time }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold"><i class="bi bi-hospital me-2"></i>Current hospital conditions</div>
+        <div class="card-body">
+          <p class="text-muted small">These are pre-filled with typical values from the hospital data. Update them if you know the current figures &mdash; they have the biggest effect on the estimate.</p>
+          <div class="row g-3">
+            {% for f in hospital_numeric %}
+            <div class="col-md-4">
+              <label class="form-label" for="{{ f.key }}">{{ f.label }}</label>
+              <input type="number" class="form-control {% if f.error %}is-invalid{% endif %}" id="{{ f.key }}" name="{{ f.key }}"
+                     min="{{ f.min }}" max="{{ f.max }}" value="{{ f.value }}" required>
+              <div class="form-text">{{ f.help }}</div>
+              {% if f.error %}<div class="invalid-feedback">{{ f.error }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg px-4"><i class="bi bi-graph-up-arrow me-2"></i>Predict waiting time</button>
+        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if request.method == "GET" %}
+<script>
+  // Fresh form: default the arrival time to the patient's own clock, not the server's.
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('arrival_time');
+    if (el) {
+      const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+      el.value = now.toISOString().slice(0, 16);
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

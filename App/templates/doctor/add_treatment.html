@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block title %}Add Treatment | MedConnect{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #3498db;
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --dark: #2c3e50;
+    --light: #ecf0f1;
+    --gray: #95a5a6;
+  }
+
+  .treatment-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    color: var(--dark);
+    margin: 0;
+  }
+
+  .back-btn {
+    background: var(--gray);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .back-btn:hover {
+    background: #7f8c8d;
+    color: white;
+  }
+
+  .treatment-form {
+    background: white;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+  }
+
+  .form-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .patient-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: var(--dark);
+    overflow: hidden;
+  }
+
+  .patient-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .patient-info h3 {
+    font-size: 1.25rem;
+    margin: 0;
+    color: var(--dark);
+  }
+
+  .patient-info p {
+    margin: 0.25rem 0 0;
+    color: var(--gray);
+    font-size: 0.9rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  }
+
+  textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .submit-btn {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .submit-btn:hover {
+    background: #27ae60;
+  }
+
+  .form-note {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .form-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<div class="treatment-container">
+  <div class="page-header">
+    <h1 class="page-title">Add Treatment Record</h1>
+    <a href="{% url 'doctor_appointments' %}" class="back-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+      </svg>
+      Back to Appointments
+    </a>
+  </div>
+
+  <form method="post" class="treatment-form">
+    {% csrf_token %}
+    
+    <div class="form-header">
+      <div class="patient-avatar">
+        {% if appointment.patient.profile_picture %}
+          <img src="{{ appointment.patient.profile_picture.url }}" alt="{{ appointment.patient.fullname }}">
+        {% else %}
+          {{ appointment.patient.fullname|first|upper }}
+        {% endif %}
+      </div>
+      <div class="patient-info">
+        <h3>{{ appointment.patient.fullname }}</h3>
+        <p>Appointment: {{ appointment.date|date:"F j, Y" }} at {{ appointment.slot }}</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="diagnosis" class="form-label">Diagnosis *</label>
+      <textarea id="diagnosis" name="diagnosis" class="form-control" required></textarea>
+      <p class="form-note">Please provide a detailed diagnosis of the patient's condition.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="prescription" class="form-label">Prescription</label>
+      <textarea id="prescription" name="prescription" class="form-control"></textarea>
+      <p class="form-note">Include medication, dosage, and administration instructions.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="notes" class="form-label">Treatment Notes</label>
+      <textarea id="notes" name="notes" class="form-control"></textarea>
+      <p class="form-note">Any additional notes about the treatment or follow-up recommendations.</p>
+    </div>
+
+    <button type="submit" class="submit-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.5.5 0 0 1-.926.08L8 10.667l-1.219 2.106a.5.5 0 0 1-.926-.08L.146 1.146a.5.5 0 0 1 .11-.54A.5.5 0 0 1 .5 0h6a.5.5 0 0 1 .5.5v6.5h4v-6a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 .354.146z"/>
+      </svg>
+      Submit Treatment
+    </button>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-expand textareas as user types
+  const textareas = document.querySelectorAll('textarea');
+  textareas.forEach(textarea => {
+    textarea.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+    });
+  });
+  
+  // Focus on first field
+  document.querySelector('textarea[name="diagnosis"]').focus();
+});
+</script>
+{% endblock %}

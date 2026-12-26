@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Waiting Time Result | DoctorApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    <div class="card shadow-sm border-0 mb-4 text-center">
+      <div class="card-body py-5">
+        <p class="text-uppercase text-muted small mb-1">Estimated waiting time</p>
+        <div class="display-2 fw-bold text-{{ band_colour }}">{{ best_minutes|floatformat:0 }}<span class="fs-3 text-muted"> min</span></div>
+        <span class="badge text-bg-{{ band_colour }} fs-6 mt-2">{{ band_label }} wait</span>
+        <p class="text-muted mt-3 mb-0">
+          Best-model estimate ({{ best_model }}) for a {{ p.patient_type|lower }} visit to {{ p.department }}
+          on {{ p.arrival_time|date:"D, d M Y, h:i A" }}.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm {% if p.xgboost_minutes is not None %}border-primary{% endif %}">
+          <div class="card-body text-center">
+            <h6 class="text-muted">XGBoost {% if p.xgboost_minutes is not None %}<span class="badge text-bg-primary">best model</span>{% endif %}</h6>
+            {% if p.xgboost_minutes is not None %}
+              <div class="fs-2 fw-bold">{{ p.xgboost_minutes|floatformat:1 }} min</div>
+              {% if within5 %}<small class="text-muted">In testing, {{ within5|floatformat:0 }}% of its predictions were within &plusmn;5 minutes of the real wait.</small>{% endif %}
+            {% else %}<div class="text-muted">Unavailable</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body text-center">
+            <h6 class="text-muted">Random Forest</h6>
+            {% if p.random_forest_minutes is not None %}
+              <div class="fs-2 fw-bold">{{ p.random_forest_minutes|floatformat:1 }} min</div>
+              <small class="text-muted">Used as a second opinion.</small>
+            {% else %}<div class="text-muted">Unavailable</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if difference is not None and difference >= 10 %}
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      The two models differ by {{ difference|floatformat:0 }} minutes for these inputs, so treat this estimate with extra caution.
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Inputs used</div>
+      <div class="card-body">
+        <div class="row row-cols-2 row-cols-md-3 g-2 small">
+          <div class="col"><span class="text-muted">Age:</span> {{ p.age }}</div>
+          <div class="col"><span class="text-muted">Gender:</span> {{ p.gender }}</div>
+          <div class="col"><span class="text-muted">Patient type:</span> {{ p.patient_type }}</div>
+          <div class="col"><span class="text-muted">Triage level:</span> {{ p.triage_level }}</div>
+          <div class="col"><span class="text-muted">Severity:</span> {{ p.severity }}</div>
+          <div class="col"><span class="text-muted">Department:</span> {{ p.department }}</div>
+          <div class="col"><span class="text-muted">Patients in queue:</span> {{ p.queue_length }}</div>
+          <div class="col"><span class="text-muted">Doctors available:</span> {{ p.doctors_available }}</div>
+          <div class="col"><span class="text-muted">Nurses available:</span> {{ p.nurses_available }}</div>
+          <div class="col"><span class="text-muted">Occupancy:</span> {{ p.occupancy }}%</div>
+          <div class="col"><span class="text-muted">Consultation:</span> {{ p.consultation_duration }} min</div>
+          <div class="col"><span class="text-muted">Previous wait:</span> {{ p.previous_wait }} min</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-muted small">
+      <i class="bi bi-info-circle me-1"></i>This is a statistical estimate from models trained on a synthetic dataset.
+      Actual waiting times depend on conditions on the day.
+      <a href="{% url 'model_performance' %}">How accurate are the models?</a>
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'new_booking' %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Book an appointment</a>
+      <a href="{% url 'predict_waiting_time' %}" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>New prediction</a>
+      <a href="{% url 'prediction_history' %}" class="btn btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>History</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

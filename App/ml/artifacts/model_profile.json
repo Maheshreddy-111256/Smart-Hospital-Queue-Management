@@ -1,0 +1,81 @@
+{
+  "target_cap": 159.0,
+  "train_rows": 6400,
+  "validation_rows": 1600,
+  "test_rows": 2000,
+  "models": {
+    "random_forest": {
+      "label": "Random Forest",
+      "validation": {
+        "MAE": 5.74299088877911,
+        "MSE": 129.65968475055536,
+        "RMSE": 11.386820660331635,
+        "R2": 0.838862765782225,
+        "Within10": 86.8125,
+        "Within5": 70.3125
+      },
+      "test": {
+        "MAE": 5.537734460201489,
+        "MSE": 124.69263721321408,
+        "RMSE": 11.166585745572103,
+        "R2": 0.8543589302350474,
+        "Within10": 86.95,
+        "Within5": 70.25
+      },
+      "importance": {
+        "Number of Patients in Queue": 18.644765220362103,
+        "Number of Available Doctors": 17.038046239376957,
+        "Previous Patient Waiting Time": 14.913110838974852,
+        "Number of Available Nurses": 11.438016244726452,
+        "Triage Level": 9.817160476995838,
+        "Patient Severity": 9.47646783108759,
+        "Consultation Duration": 7.803180724341393,
+        "Current Hospital Occupancy": 2.2279252147750888,
+        "Arrival Hour": 1.7507152917990585,
+        "Arrival Day of Week": 1.4072051870983013,
+        "Hospital Department": 1.3801151616788208,
+        "Patient Age": 1.3625203259054686,
+        "Patient Type": 1.216564198125902,
+        "Arrival Month": 0.9796918631457436,
+        "Gender": 0.5445151816064241
+      }
+    },
+    "xgboost": {
+      "label": "XGBoost",
+      "validation": {
+        "MAE": 1.9330664634145795,
+        "MSE": 16.482650816139333,
+        "RMSE": 4.059883103753029,
+        "R2": 0.979515847426286,
+        "Within10": 98.8125,
+        "Within5": 95.5625
+      },
+      "test": {
+        "MAE": 1.874484640851617,
+        "MSE": 18.341957412106293,
+        "RMSE": 4.2827511499159385,
+        "R2": 0.9785765835194055,
+        "Within10": 98.65,
+        "Within5": 95.65
+      },
+      "importance": {
+        "Number of Available Doctors": 22.50164355450037,
+        "Patient Severity": 19.962953353081,
+        "Number of Patients in Queue": 13.983322459214332,
+        "Triage Level": 13.942175879074684,
+        "Previous Patient Waiting Time": 10.723517318449755,
+        "Consultation Duration": 6.569100022578582,
+        "Number of Available Nurses": 4.552989866374276,
+        "Patient Type": 4.379909696899655,
+        "Hospital Department": 1.3798657922249231,
+        "Current Hospital Occupancy": 0.7879541039475255,
+        "Arrival Hour": 0.3542616353644419,
+        "Arrival Day of Week": 0.34277984724410177,
+        "Gender": 0.23784808412450872,
+        "Arrival Month": 0.17229799813932786,
+        "Patient Age": 0.10938038878251777
+      }
+    }
+  },
+  "best_model": "xgboost"
+}

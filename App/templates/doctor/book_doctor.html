@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment | MedConnect{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+    <div class="doctor-card">
+        <div class="doctor-info">
+            {% if doctor.avatar %}
+                <img src="{{ doctor.avatar.url }}" alt="Dr. {{ doctor.user.fullname }}" class="doctor-avatar">
+            {% else %}
+                <div class="doctor-avatar-placeholder">{{ doctor.user.fullname|slice:":1" }}</div>
+            {% endif %}
+            <div>
+                <h2 class="doctor-name">Dr. {{ doctor.user.fullname }}</h2>
+                <p class="specialty">{{ doctor.specialization }}</p>
+                <p>{{ doctor.experience }} years of experience</p>
+                <p>{{ doctor.location }}</p>
+                <p>Fee: ₹{{ doctor.consultation_fee }}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="date-form">
+        <label for="date">Select Date:</label>
+        <input type="date" id="date" name="date" value="{{ selected_date }}" min="{{ today|default:today|date:'Y-m-d' }}" required>
+        <button type="submit">Check Slots</button>
+    </form>
+
+    {% if selected_date %}
+        <h3>Available Slots on {{ selected_date }}</h3>
+        {% if slots %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="date" value="{{ selected_date }}">
+            <label for="slot">Choose Time Slot:</label>
+            <select name="slot" required>
+                {% for slot in slots %}
+                    <option value="{{ slot }}">{{ slot }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="book-btn">Book Appointment</button>
+        </form>
+        {% else %}
+            <p class="no-slots">No available slots for this date.</p>
+        {% endif %}
+    {% else %}
+        <p>Please select a date to view available slots.</p>
+    {% endif %}
+</div>
+
+<style>
+.booking-page {
+    max-width: 600px;
+    margin: auto;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+.doctor-card {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.doctor-avatar {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-right: 1rem;
+    border: 3px solid #2196f3;
+}
+.doctor-avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    background: #2196f3;
+    color: #fff;
+    font-size: 2rem;
+    text-align: center;
+    line-height: 80px;
+    border-radius: 50%;
+    margin-right: 1rem;
+}
+.doctor-info h2 {
+    margin: 0 0 0.25rem;
+}
+.specialty {
+    font-weight: 500;
+    color: #555;
+}
+.date-form {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.date-form input[type="date"],
+.date-form button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+}
+.book-btn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.2rem;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+}
+.book-btn:hover {
+    background: #218838;
+}
+.no-slots {
+    color: #dc3545;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

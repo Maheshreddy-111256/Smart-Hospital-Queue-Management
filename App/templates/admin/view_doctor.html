@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Custom Styles */
+    .doctor-profile {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .profile-header {
+        background: linear-gradient(135deg, var(--dark-color), var(--secondary-color));
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem 0.5rem 0 0;
+    }
+    .profile-img {
+        border: 4px solid white;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .specialization-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+    }
+    .info-card {
+        border-left: 4px solid #4e73df;
+        border-radius: 0.5rem;
+    }
+    .rating-stars {
+        font-size: 1.2rem;
+    }
+    .feedback-card {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+    }
+    .action-btn {
+        min-width: 180px;
+        padding: 0.5rem 1.5rem;
+    }
+    .availability-badge {
+        background-color: #e3f2fd;
+        color: #1976d2;
+        padding: 0.35rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+    .section-title {
+        position: relative;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .section-title:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(90deg, #4e73df, #224abe);
+    }
+</style>
+
+<div class="container py-4 doctor-profile">
+    <div class="card shadow-lg border-0 overflow-hidden">
+        <!-- Header with Profile Picture -->
+        <div class="profile-header d-flex flex-column flex-md-row align-items-center">
+            <div class="d-flex align-items-center mb-3 mb-md-0">
+                {% if doctor.user.profile_picture %}
+                    <img src="{{ doctor.user.profile_picture.url }}" alt="Doctor" class="rounded-circle profile-img me-4" width="120" height="120">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ doctor.user.fullname }}&background=fff&color=4e73df&size=150"
+                            alt="Doctor" class="rounded-circle profile-img me-4" width="120" height="120">
+                {% endif %}
+                <div>
+                    <h1 class="h2 mb-1">Dr. {{ doctor.user.fullname }}</h1>
+                    <div class="d-flex align-items-center">
+                        <span class="specialization-badge me-2">{{ doctor.specialization }}</span>
+                        <div class="rating-stars">
+                            {% with doctor.user.feedback_set.all as feedbacks %}
+                                {% if feedbacks %}
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= doctor.rating %}
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        {% else %}
+                                            <i class="bi bi-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <small class="ms-1">({{ feedbacks|length }})</small>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ms-md-auto">
+                <a href="{% url 'edit_doctor' doctor.id %}" class="btn btn-light me-2">
+                    <i class="bi bi-pencil me-1"></i> Edit Profile
+                </a>
+                <a href="{% url 'manage_doctors' %}" class="btn btn-outline-light">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row">
+                <!-- Left Column - Professional Info -->
+                <div class="col-md-6">
+                    <div class="mb-4 p-3 bg-light info-card">
+                        <h3 class="h5 section-title">Professional Details</h3>
+                        <ul class="list-unstyled">
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-briefcase me-2"></i>Experience</span>
+                                <strong>{{ doctor.experience }} years</strong>
+                            </li>
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-journal-text me-2"></i>Qualifications</span>
+                                <strong>{{ doctor.qualifications }}</strong>
+                            </li>
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-cash-coin me-2"></i>Consultation Fee</span>
+                                <strong>₹{{ doctor.consultation_fee }}</strong>
+                            </li>
+                            <li class="d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-clock-history me-2"></i>Average Wait Time</span>
+                                <strong>15 mins</strong>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h3 class="h5 section-title">Availability</h3>
+                        <div>
+                            {% for day in doctor.available_days_list %}
+                                <span class="availability-badge">
+                                    <i class="bi bi-calendar-check me-1"></i>{{ day }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <p class="mb-1"><strong>Timings:</strong> 9:00 AM - 5:00 PM</p>
+                            <p class="text-muted small">Last appointment at 4:30 PM</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Contact & Feedback -->
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <h3 class="h5 section-title">Contact Information</h3>
+                        <ul class="list-unstyled">
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-envelope me-2"></i>Email</span>
+                                <strong><a href="mailto:{{ doctor.user.email }}">{{ doctor.user.email }}</a></strong>
+                            </li>
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-telephone me-2"></i>Phone</span>
+                                <strong><a href="tel:{{ doctor.user.phone }}">{{ doctor.user.phone }}</a></strong>
+                            </li>
+                            <li class="mb-3 d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-geo-alt me-2"></i>Location</span>
+                                <strong>{{ doctor.location }}</strong>
+                            </li>
+                            <li class="d-flex justify-content-between">
+                                <span class="text-muted"><i class="bi bi-building me-2"></i>Clinic</span>
+                                <strong>{{ doctor.practice_name }}</strong>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="feedback-card p-3">
+                        <h3 class="h5 section-title">Patient Feedback</h3>
+                        {% with doctor.user.feedback_set.all as feedbacks %}
+                            {% if feedbacks %}
+                                <div class="mb-3">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= doctor.rating %}
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        {% else %}
+                                            <i class="bi bi-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="ms-2">{{ doctor.rating|floatformat:1 }} out of 5 ({{ feedbacks|length }} reviews)</span>
+                                </div>
+
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" 
+                                                style="width: {{ rating_percentages.5|default:'0' }}%" 
+                                                title="5 star"></div>
+                                        <div class="progress-bar bg-warning" 
+                                                style="width: {{ rating_percentages.4|default:'0' }}%" 
+                                                title="4 star"></div>
+                                        <div class="progress-bar bg-warning" 
+                                                style="width: {{ rating_percentages.3|default:'0' }}%" 
+                                                title="3 star"></div>
+                                        <div class="progress-bar bg-warning" 
+                                                style="width: {{ rating_percentages.2|default:'0' }}%" 
+                                                title="2 star"></div>
+                                            <div class="progress-bar bg-warning" 
+                                                style="width: {{ rating_percentages.1|default:'0' }}%" 
+                                                title="1 star"></div>
+                                    </div>
+                                </div>
+
+                                <div class="latest-feedback">
+                                    <h6 class="mb-2">Latest Review:</h6>
+                                    <blockquote class="blockquote mb-0">
+                                        <p class="mb-2 font-italic">"{{ doctor.latest_feedback.comment }}"</p>
+                                        <footer class="blockquote-footer">
+                                            {{ doctor.latest_feedback.user.fullname }} 
+                                            <span class="text-muted">on {{ doctor.latest_feedback.submitted_on|date:"M d, Y" }}</span>
+                                        </footer>
+                                    </blockquote>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">No feedback available yet.</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bio Section -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="p-3 bg-light rounded">
+                        <h3 class="h5 section-title">About Dr. {{ doctor.user.fullname }}</h3>
+                        <p class="mb-0">
+                            {% if doctor.bio %}
+                                {{ doctor.bio }}
+                            {% else %}
+                                Dr. {{ doctor.user.fullname }} is a dedicated {{ doctor.specialization }} with {{ doctor.experience }} years of experience. 
+                                Committed to providing exceptional patient care with a focus on evidence-based medicine 
+                                and personalized treatment approaches.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

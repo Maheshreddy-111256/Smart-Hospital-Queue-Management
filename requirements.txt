@@ -1,0 +1,8 @@
+Django>=5.2,<6
+pillow>=10
+pandas>=2.0
+numpy>=1.26
+# Pinned: the saved models are pickled with this scikit-learn version (the same one your notebook used).
+scikit-learn==1.7.2
+xgboost>=2.0
+joblib>=1.3

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Admin - All Appointments{% endblock %}
+
+{% block content %}
+<div class="admin-appointments-container">
+  <h2 class="section-heading">All Appointments</h2>
+
+  <form method="get" class="filter-form">
+    <input type="date" name="date" class="filter-input" value="{{ date_filter }}">
+    <button type="submit" class="filter-btn">Filter</button>
+  </form>
+
+  {% if appointments %}
+  <div class="cards-grid">
+    {% for appt in appointments %}
+    <div class="appointment-card {{ appt.status|lower }}">
+      <div class="card-body">
+        <h4 class="doctor-name">Dr. {{ appt.doctor.fullname }}</h4>
+        <p class="patient-name"><strong>Patient:</strong> {{ appt.patient.fullname }}</p>
+
+        <div class="meta-info">
+          <span class="meta-item"><i class="bi bi-calendar-event"></i> {{ appt.date }}</span>
+          <span class="meta-item"><i class="bi bi-clock"></i> {{ appt.slot }}</span>
+          <span class="meta-item badge status-{{ appt.status|lower }}">{{ appt.status|title }}</span>
+        </div>
+
+        {% if appt.reason %}
+        <p class="reason"><strong>Reason:</strong> {{ appt.reason }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-appointments">No appointments found for the selected date.</div>
+  {% endif %}
+</div>
+<style>
+    .admin-appointments-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        font-family: 'Segoe UI', sans-serif;
+      }
+      
+      .section-heading {
+        font-size: 28px;
+        color: #2c3e50;
+        margin-bottom: 25px;
+      }
+      
+      .filter-form {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+      
+      .filter-input {
+        padding: 8px 14px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      
+      .filter-btn {
+        background-color: #3498db;
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      
+      .filter-btn:hover {
+        background-color: #2980b9;
+      }
+      
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 20px;
+      }
+      
+      .appointment-card {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        padding: 20px;
+        border-left: 6px solid #ccc;
+        transition: 0.2s;
+      }
+      
+      .appointment-card:hover {
+        transform: translateY(-4px);
+      }
+      
+      /* Left Border Colors */
+      .appointment-card.booked {
+        border-left-color: #2ecc71;
+      }
+      .appointment-card.cancelled {
+        border-left-color: #e74c3c;
+      }
+      .appointment-card.completed {
+        border-left-color: #7f8c8d;
+      }
+      
+      /* Content Styling */
+      .doctor-name {
+        font-size: 20px;
+        color: #34495e;
+        margin-bottom: 5px;
+      }
+      
+      .patient-name {
+        color: #7f8c8d;
+        margin-bottom: 10px;
+      }
+      
+      .meta-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      
+      .meta-item {
+        background: #f4f6f8;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 14px;
+        color: #2c3e50;
+      }
+      
+      .reason {
+        color: #555;
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      
+      /* Status Badges */
+      .status-booked {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .status-cancelled {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+      .status-completed {
+        background-color: #d6d8db;
+        color: #383d41;
+      }
+      
+      .no-appointments {
+        text-align: center;
+        font-size: 18px;
+        color: #888;
+        padding: 40px;
+      }
+</style>      
+{% endblock %}

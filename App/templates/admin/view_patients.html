@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Admin - View Patients{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #2980b9; /* matching your navbar secondary */
+    --secondary: #2c3e50; /* matching your navbar dark */
+    --accent: #3498db;
+    --success: #1abc9c;
+    --muted: #95a5a6;
+    --light: #f9f9f9;
+    --dark: #2c3e50;
+  }
+
+  .patient-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+
+  .search-container {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border-radius: 50px;
+    border: 2px solid #dcdfe3;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 10px 15px -3px rgba(41, 128, 185, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .search-container::after {
+    content: "🔍";
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.5;
+  }
+
+  .patient-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 12px rgba(44, 62, 80, 0.08);
+    transition: 0.3s ease-in-out;
+    border-left: 4px solid var(--primary);
+  }
+
+  .patient-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 24px rgba(41, 128, 185, 0.25);
+  }
+
+  .patient-card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+  }
+
+  .patient-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .patient-id {
+    display: inline-block;
+    background: rgba(41, 128, 185, 0.1);
+    color: var(--primary);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+
+  .patient-details {
+    padding: 1.5rem;
+  }
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .detail-icon {
+    width: 34px;
+    height: 34px;
+    background: rgba(41, 128, 185, 0.15);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    margin-right: 1rem;
+  }
+
+  .detail-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .detail-value {
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .card-footer {
+    padding: 1rem 1.5rem;
+    background: #f4f6f8;
+    border-top: 1px solid #eaeaea;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .view-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: 0.3s;
+    text-decoration: none;
+    box-shadow: 0 4px 8px rgba(41, 128, 185, 0.3);
+  }
+
+  .view-btn:hover {
+    background: var(--secondary);
+    box-shadow: 0 8px 12px rgba(44, 62, 80, 0.3);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .empty-text {
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  .section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-weight: 700;
+    color: var(--secondary);
+    position: relative;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    margin: 1rem auto 0;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .patient-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container py-5">
+  <h1 class="section-title">Patient Management</h1>
+
+  <div class="search-container">
+    <input type="text" name="q" class="search-input" placeholder="Search patients by name, ID, or contact..." value="{{ query }}">
+  </div>
+
+  {% if patients %}
+  <div class="patient-grid">
+    {% for patient in patients %}
+    <div class="patient-card">
+      <div class="patient-card-header">
+        <div class="patient-name">{{ patient.fullname }}</div>
+        <span class="patient-id">ID: {{ patient.id }}</span>
+      </div>
+      <div class="patient-details">
+        <div class="detail-item">
+          <div class="detail-icon">✉️</div>
+          <div>
+            <div class="detail-label">Email</div>
+            <div class="detail-value">{{ patient.email }}</div>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-icon">📱</div>
+          <div>
+            <div class="detail-label">Phone</div>
+            <div class="detail-value">{{ patient.phone }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="{% url 'admin_patient_detail' patient.id %}" class="view-btn">View Profile</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🩺</div>
+    <h3 class="empty-text">No patients found</h3>
+    <p class="text-muted">Try adjusting your search or add new patients</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  document.querySelector('.search-input').addEventListener('input', function(e) {
+    const val = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.patient-card');
+    let found = false;
+
+    cards.forEach(card => {
+      const match = card.textContent.toLowerCase().includes(val);
+      card.style.display = match ? 'block' : 'none';
+      if (match) found = true;
+    });
+
+    document.querySelector('.empty-state').style.display = found ? 'none' : 'block';
+  });
+</script>
+{% endblock %}

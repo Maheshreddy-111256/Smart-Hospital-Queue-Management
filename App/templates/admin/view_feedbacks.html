@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Admin - View Feedbacks{% endblock %}
+
+{% block content %}
+<style>
+    /* Search Bar */
+    .search-bar {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    .search-wrapper {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .search-wrapper i {
+        padding: 0 0.6rem;
+        color: #888;
+        font-size: 1.2rem;
+    }
+    .search-bar input[type="text"] {
+        padding: 0.5rem 0.75rem;
+        border: none;
+        outline: none;
+        width: 260px;
+    }
+    .search-bar button {
+        background: #6c63ff;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .search-bar button:hover {
+        background: #5848d1;
+    }
+
+    /* Feedback Cards */
+    .feedback-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1rem;
+    }
+    .feedback-card {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        background: #ffffff;
+        padding: 1rem 1.2rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-left: 6px solid #6c63ff;
+    }
+    .feedback-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+    .feedback-avatar {
+        flex-shrink: 0;
+        width: 55px;
+        height: 55px;
+        background: #6c63ff;
+        color: white;
+        font-weight: bold;
+        font-size: 1.3rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        text-transform: uppercase;
+    }
+    .feedback-content {
+        flex: 1;
+    }
+    .feedback-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .patient-name {
+        font-weight: 600;
+        color: #222;
+        font-size: 1.05rem;
+    }
+    .feedback-date {
+        font-size: 0.85rem;
+        color: #777;
+    }
+    .rating-stars {
+        color: gold;
+        font-size: 1rem;
+        margin: 0.4rem 0;
+    }
+    .feedback-message {
+        color: #444;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div class="container py-4">
+    <h2 class="mb-4">📝 Patient Feedbacks</h2>
+
+    <!-- Search Form -->
+    <form method="get" class="search-bar">
+        <div class="search-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" placeholder="Search by patient name..." value="{{ query }}">
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {% if feedbacks %}
+    <div class="feedback-container">
+        {% for fb in feedbacks %}
+        <div class="feedback-card">
+            <div class="feedback-avatar">
+                {{ fb.patient.fullname|slice:":1" }}
+            </div>
+            <div class="feedback-content">
+                <div class="feedback-header">
+                    <span class="patient-name">{{ fb.patient.fullname }}</span>
+                    <span class="feedback-date">{{ fb.submitted_on|date:"d M Y, H:i" }}</span>
+                </div>
+                <div class="rating-stars">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= fb.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="feedback-message">{{ fb.message }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info">No feedbacks found.</div>
+    {% endif %}
+</div>
+{% endblock %}

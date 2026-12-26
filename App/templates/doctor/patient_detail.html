@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.fullname }} | Patient Profile{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #3498db;
+    --primary-light: #e8f4fc;
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --dark: #2c3e50;
+    --light: #ecf0f1;
+    --gray: #95a5a6;
+  }
+
+  .patient-profile-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    color: var(--dark);
+    margin: 0;
+  }
+
+  .back-btn {
+    background: var(--gray);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .back-btn:hover {
+    background: #7f8c8d;
+    color: white;
+  }
+
+  .patient-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .patient-header {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--primary-light);
+    gap: 1.5rem;
+  }
+
+  .patient-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .patient-info h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--dark);
+  }
+
+  .patient-meta {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--dark);
+  }
+
+  .patient-details {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .detail-group {
+    margin-bottom: 0.5rem;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .detail-value {
+    color: var(--dark);
+  }
+
+  .treatments-section {
+    margin-top: 2rem;
+  }
+
+  .section-title {
+    font-size: 1.4rem;
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--light);
+  }
+
+  .treatment-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: transform 0.2s;
+  }
+
+  .treatment-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .treatment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .treatment-date {
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .treatment-doctor {
+    color: var(--gray);
+    font-size: 0.9rem;
+  }
+
+  .treatment-content {
+    margin-top: 1rem;
+  }
+
+  .treatment-detail {
+    margin-bottom: 0.75rem;
+  }
+
+  .treatment-label {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .empty-state {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .empty-icon {
+    font-size: 2.5rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .empty-text {
+    font-size: 1.1rem;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .patient-header {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .patient-meta {
+      justify-content: center;
+    }
+    
+    .patient-details {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="patient-profile-container">
+  <div class="page-header">
+    <h1 class="page-title">Patient Profile</h1>
+    <a href="{% url 'doctor_dashboard' %}" class="back-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+      </svg>
+      Back to Dashboard
+    </a>
+  </div>
+
+  <div class="patient-card">
+    <div class="patient-header">
+      <div class="patient-avatar">
+        {{ patient.fullname|first|upper }}
+      </div>
+      <div class="patient-info">
+        <h3>{{ patient.fullname }}</h3>
+        <div class="patient-meta">
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2zm13 2.383-4.758 2.855L15 11.114v-5.73zm-.034 6.878L9.271 8.82 8 9.583 6.728 8.82l-5.694 3.44A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.739zM1 11.114l4.758-2.876L1 5.383v5.73z"/>
+            </svg>
+            {{ patient.email }}
+          </div>
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 0 0 4.168 6.608 17.569 17.569 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.678.678 0 0 0-.58-.122l-2.19.547a1.745 1.745 0 0 1-1.657-.459L5.482 8.062a1.745 1.745 0 0 1-.46-1.657l.548-2.19a.678.678 0 0 0-.122-.58L3.654 1.328zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.678.678 0 0 0 .178.643l2.457 2.457a.678.678 0 0 0 .644.178l2.189-.547a1.745 1.745 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.634 18.634 0 0 1-7.01-4.42 18.634 18.634 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877L1.885.511z"/>
+            </svg>
+            {{ patient.phone|default:"Not provided" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="patient-details">
+      <div class="detail-group">
+        <div class="detail-label">Patient ID</div>
+        <div class="detail-value">{{ patient.id }}</div>
+      </div>
+      <div class="detail-group">
+        <div class="detail-label">Date Registered</div>
+        <div class="detail-value">{{ patient.date_joined|date:"d M Y" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="treatments-section">
+    <h2 class="section-title">Treatment History</h2>
+    
+    {% if treatments %}
+      {% for treatment in treatments %}
+      <div class="treatment-card">
+        <div class="treatment-header">
+          <div class="treatment-date">{{ treatment.date_added|date:"d M Y" }}</div>
+          <div class="treatment-doctor">Dr. {{ treatment.appointment.doctor.fullname }}</div>
+        </div>
+        
+        <div class="treatment-content">
+          <div class="treatment-detail">
+            <div class="treatment-label">Diagnosis</div>
+            <div>{{ treatment.diagnosis|default:"No diagnosis recorded" }}</div>
+          </div>
+          
+          {% if treatment.prescription %}
+          <div class="treatment-detail">
+            <div class="treatment-label">Prescription</div>
+            <div>{{ treatment.prescription }}</div>
+          </div>
+          {% endif %}
+          
+          {% if treatment.notes %}
+          <div class="treatment-detail">
+            <div class="treatment-label">Notes</div>
+            <div>{{ treatment.notes }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">💊</div>
+        <h3 class="empty-text">No Treatment Records</h3>
+        <p>This patient hasn't received any treatments yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Details | MedConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Appointment with Dr. {{ appointment.doctor.fullname }}</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Date:</strong> {{ appointment.date }}</p>
+            <p><strong>Time Slot:</strong> {{ appointment.slot }}</p>
+            <p><strong>Status:</strong> <span class="badge bg-info text-dark">{{ appointment.status|title }}</span></p>
+            <p><strong>Location:</strong> {{ appointment.doctor.location|default:"N/A" }}</p>
+            <p><strong>Booked On:</strong> {{ appointment.created_at|date:"M d, Y h:i A" }}</p>
+        </div>
+        <div class="card-footer text-end">
+            <a href="{% url 'cancel_booking' appointment.id %}" class="btn btn-danger">Cancel Appointment</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

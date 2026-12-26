@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment | MedConnect{% endblock %}
+
+{% block content %}
+<div class="appointment-container">
+    <div class="appointment-card">
+        <h2 class="appointment-title">
+            <span class="icon">📅</span> Book Appointment
+        </h2>
+
+        {% if messages %}
+        <div class="message-container">
+            {% for message in messages %}
+            <div class="message {% if message.tags == 'error' %}error{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="appointment-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <span class="icon">👨‍⚕️</span> Select Doctor
+                </label>
+                <select name="doctor" required class="form-select">
+                    <option value="">-- Select Doctor --</option>
+                    {% for doctor in doctors %}
+                    <option value="{{ doctor.id }}" {% if selected_doctor == doctor.id %}selected{% endif %}>
+                        Dr. {{ doctor.user.fullname }} ({{ doctor.specialization }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <span class="icon">📆</span> Appointment Date
+                </label>
+                <input type="date" name="date" min="{{ today }}" required class="form-input" id="appointmentDate">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <span class="icon">⏰</span> Time Slot
+                </label>
+                <select name="slot" required class="form-select" id="timeSlot">
+                    <option value="">-- Select Time Slot --</option>
+                    {% for s in slots %}
+                    <option value="{{ s }}" {% if selected_slot == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <p class="form-help-text">Available slots: 9:00 AM - 5:00 PM (30 minute intervals)</p>
+                <p class="form-help-text">⏱️ Wondering how long you'll wait? <a href="{% url 'predict_waiting_time' %}">Check your estimated waiting time</a></p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <span class="icon">📝</span> Purpose (Optional)
+                </label>
+                <textarea name="purpose" rows="3" class="form-textarea"
+                    placeholder="Briefly describe the reason for your appointment"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'patient_dashboard' %}" class="back-link">
+                    <span class="icon">←</span> Back to Dashboard
+                </a>
+                <button type="submit" class="submit-button">
+                    <span class="icon">✓</span> Book Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Disable weekends in date picker
+    const dateInput = document.getElementById('appointmentDate');
+    if (dateInput) {
+        dateInput.addEventListener('input', function() {
+            const selectedDate = new Date(this.value);
+            const day = selectedDate.getDay();
+            
+            // 0 is Sunday, 6 is Saturday
+            if (day === 0 || day === 6) {
+                alert('Appointments are only available on weekdays (Monday to Friday)');
+                this.value = '';
+            }
+        });
+    }
+
+    // Disable past time slots for today
+    const timeSlotSelect = document.getElementById('timeSlot');
+    const today = new Date().toISOString().split('T')[0];
+    
+    if (dateInput && timeSlotSelect) {
+        dateInput.addEventListener('change', function() {
+            if (this.value === today) {
+                const now = new Date();
+                const currentHour = now.getHours();
+                const currentMinutes = now.getMinutes();
+                
+                Array.from(timeSlotSelect.options).forEach(option => {
+                    if (option.value) {
+                        const timeParts = option.text.match(/(\d+):(\d+) (AM|PM)/);
+                        if (timeParts) {
+                            let hour = parseInt(timeParts[1]);
+                            const minute = parseInt(timeParts[2]);
+                            const period = timeParts[3];
+                            
+                            // Convert to 24-hour format
+                            if (period === 'PM' && hour !== 12) hour += 12;
+                            if (period === 'AM' && hour === 12) hour = 0;
+                            
+                            if (hour < currentHour || (hour === currentHour && minute <= currentMinutes)) {
+                                option.disabled = true;
+                                option.textContent += ' (Passed)';
+                            } else {
+                                option.disabled = false;
+                                option.textContent = option.value;
+                            }
+                        }
+                    }
+                });
+            } else {
+                Array.from(timeSlotSelect.options).forEach(option => {
+                    option.disabled = false;
+                    option.textContent = option.value;
+                });
+            }
+        });
+    }
+});
+</script>
+
+<style>
+/* Base Styles */
+.appointment-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.appointment-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+}
+
+.appointment-title {
+    color: #2c3e50;
+    font-size: 24px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+}
+
+.icon {
+    margin-right: 10px;
+    font-size: 1.2em;
+}
+
+/* Message Styles */
+.message-container {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.message.error {
+    background-color: #ffebee;
+    color: #c62828;
+    border-left: 4px solid #c62828;
+}
+
+.message.info {
+    background-color: #e3f2fd;
+    color: #1565c0;
+    border-left: 4px solid #1565c0;
+}
+
+/* Form Styles */
+.appointment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #34495e;
+    display: flex;
+    align-items: center;
+}
+
+.form-select,
+.form-input,
+.form-textarea {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus,
+.form-input:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 15px;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-help-text {
+    font-size: 13px;
+    color: #7f8c8d;
+    margin-top: 4px;
+}
+
+/* Button Styles */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.back-link {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #2980b9;
+}
+
+.submit-button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.submit-button:hover {
+    background-color: #2980b9;
+}
+
+/* Disabled state for time slots */
+select option:disabled {
+    color: #95a5a6;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    .appointment-container {
+        padding: 15px;
+    }
+    
+    .appointment-card {
+        padding: 15px;
+    }
+    
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 15px;
+    }
+    
+    .back-link, .submit-button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

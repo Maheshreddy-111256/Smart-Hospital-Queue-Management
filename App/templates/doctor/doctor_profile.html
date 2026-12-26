@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Profile | MedConnect{% endblock %}
+
+{% block content %}
+<style>
+    /* Page background */
+    body {
+        background: linear-gradient(135deg, #f5f7fa, #e8f4f8);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Main container */
+    .profile-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    /* Card Styling */
+    .doctor-profile-card {
+        background: #ffffff;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 105, 92, 0.1);
+        margin-bottom: 30px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .doctor-profile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 105, 92, 0.15);
+    }
+
+    /* Header section */
+    .profile-header {
+        /*background: linear-gradient(135deg, #00897b, #00695c);*/
+        background: linear-gradient(135deg, #1f3d52, #1e6385);
+        color: white;
+        padding: 30px;
+        position: relative;
+    }
+    .profile-header h2 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    .profile-header .specialization {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 15px;
+    }
+    
+    /* Rating badge */
+    .rating-badge {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+    .rating-badge i {
+        margin-right: 5px;
+        color: #ffeb3b;
+    }
+
+    /* Profile body */
+    .profile-body {
+        padding: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    /* Info sections */
+    .info-section {
+        margin-bottom: 20px;
+    }
+    .info-section h3 {
+        color: #00695c;
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #e0f2f1;
+    }
+    .info-item {
+        display: flex;
+        margin-bottom: 10px;
+    }
+    .info-label {
+        flex: 0 0 120px;
+        font-weight: 600;
+        color: #555;
+    }
+    .info-value {
+        color: #333;
+    }
+    
+    /* Bio section */
+    .bio-section {
+        grid-column: span 2;
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 10px;
+    }
+    
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        grid-column: span 2;
+    }
+    .btn-primary {
+        background: #009688;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-primary i {
+        margin-right: 8px;
+    }
+    .btn-primary:hover {
+        background: #00796b;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 121, 107, 0.3);
+    }
+    .btn-secondary {
+        background: white;
+        color: #009688;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: 2px solid #009688;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-secondary:hover {
+        background: #f0f9f8;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-body {
+            grid-template-columns: 1fr;
+        }
+        .bio-section, .action-buttons {
+            grid-column: span 1;
+        }
+        .profile-header h2 {
+            font-size: 1.8rem;
+        }
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="profile-container">
+    <div class="doctor-profile-card">
+        <!-- Header Section -->
+        <div class="profile-header">
+            <h2>Dr. {{ doctor.user.fullname }}</h2>
+            <div class="specialization">{{ doctor.specialization }}</div>
+            <div class="rating-badge">
+                <i class="fas fa-star"></i>
+            </div>
+        </div>
+        
+        <!-- Body Section -->
+        <div class="profile-body">
+            <!-- Left Column -->
+            <div class="info-section">
+                <h3>Professional Details</h3>
+                <div class="info-item">
+                    <div class="info-label">Experience</div>
+                    <div class="info-value">{{ doctor.experience }} years</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Qualifications</div>
+                    <div class="info-value">{{ doctor.qualifications }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Languages</div>
+                    <div class="info-value">English, Hindi</div>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="info-section">
+                <h3>Contact Information</h3>
+                <div class="info-item">
+                    <div class="info-label">Location</div>
+                    <div class="info-value">{{ doctor.location }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Consultation</div>
+                    <div class="info-value">₹{{ doctor.consultation_fee }} per session</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Availability</div>
+                    <div class="info-value">Mon-Fri, 9AM-5PM</div>
+                </div>
+            </div>
+            
+            <!-- Bio Section -->
+            <div class="bio-section">
+                <h3>About Dr. {{ doctor.user.fullname.split.0 }}</h3>
+                <p>{{ doctor.bio|default:"Dr. "|add:doctor.user.fullname|add:" is a dedicated "|add:doctor.specialization|add:" with "|add:doctor.experience|stringformat:"d"|add:" years of experience providing exceptional care to patients. Committed to staying at the forefront of medical advancements to deliver the best possible treatment." }}</p>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{% url 'book_doctor' doctor.id %}" class="btn-primary">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Sections (could be added) -->
+    <!--
+    <div class="reviews-section" style="background: white; padding: 25px; border-radius: 15px; margin-top: 30px;">
+        <h3 style="color: #00695c; margin-bottom: 20px;">Patient Reviews</h3>
+        
+    </div>
+    -->
+</div>
+
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{% endblock %}

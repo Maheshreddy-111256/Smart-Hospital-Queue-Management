@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .card-status-booked {
+        border-left: 5px solid #198754;
+    }
+    .card-status-cancelled {
+        border-left: 5px solid #dc3545;
+    }
+    .card-status-completed {
+        border-left: 5px solid #0d6efd;
+    }
+    .appointment-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .appointment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Welcome, Dr. {{ doctor.fullname }}</h2>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Appointments</h6>
+                    <h3 class="card-title">{{ total_appointments }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Treatments Given</h6>
+                    <h3 class="card-title">{{ total_treatments }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if appointments %}
+        <div class="row g-4">
+            {% for appt in appointments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card appointment-card 
+                    {% if appt.status == 'booked' %} card-status-booked
+                    {% elif appt.status == 'cancelled' %} card-status-cancelled
+                    {% elif appt.status == 'completed' %} card-status-completed
+                    {% endif %}">
+                    
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Appointment with {{ appt.patient.fullname }}</h5>
+                        <p class="card-text mb-1"><strong>Date:</strong> {{ appt.date|date:"M d, Y" }}</p>
+                        <p class="card-text mb-1"><strong>Slot:</strong> {{ appt.slot }}</p>
+                        <p class="card-text">
+                            <strong>Status:</strong> 
+                            <span class="badge 
+                                {% if appt.status == 'booked' %} bg-success
+                                {% elif appt.status == 'cancelled' %} bg-danger
+                                {% elif appt.status == 'completed' %} bg-primary
+                                {% endif %}">
+                                {{ appt.status|title }}
+                            </span>
+                        </p>
+                        <a href="{% url 'doctor_appointment_detail' appt.id %}" class="btn btn-outline-info btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-4">No appointments found.</div>
+    {% endif %}
+</div>
+{% endblock %}

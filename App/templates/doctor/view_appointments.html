@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2f80ed;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --light-bg: #f9f9f9;
+    }
+
+    .dashboard-container {
+        margin-top: 2rem;
+    }
+
+    .appointment-card {
+        border-left: 6px solid var(--primary);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+
+    .appointment-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .appointment-status-booked {
+        border-left-color: var(--success) !important;
+    }
+
+    .appointment-status-cancelled {
+        border-left-color: var(--danger) !important;
+    }
+
+    .appointment-status-completed {
+        border-left-color: var(--primary) !important;
+    }
+
+    .card-title {
+        font-weight: 600;
+    }
+
+    .card-text strong {
+        color: #555;
+    }
+
+    .treatment-btn,
+    .view-btn {
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-weight: 500;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .treatment-btn {
+        background-color: rgba(39, 174, 96, 0.08);
+        color: var(--success);
+        border-color: var(--success);
+    }
+
+    .treatment-btn:hover {
+        background-color: var(--success);
+        color: #fff;
+    }
+
+    .view-btn {
+        background-color: rgba(47, 128, 237, 0.08);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .view-btn:hover {
+        background-color: var(--primary);
+        color: #fff;
+    }
+</style>
+
+<div class="container dashboard-container">
+    <h2 class="mb-4">Welcome, Dr. {{ doctor.user.fullname }}</h2>
+
+    {% if appointments %}
+        <div class="row">
+            {% for appt in appointments %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card appointment-card appointment-status-{{ appt.status }}">
+                        <div class="card-body d-flex flex-column justify-content-between h-100">
+                            <h5 class="card-title">Appointment with {{ appt.patient.fullname }}</h5>
+                            <p class="card-text mb-3">
+                                <strong>Date:</strong> {{ appt.date|date:"M d, Y" }}<br>
+                                <strong>Slot:</strong> {{ appt.slot }}<br>
+                                <strong>Status:</strong>
+                                <span class="badge 
+                                    {% if appt.status == 'booked' %} bg-success 
+                                    {% elif appt.status == 'cancelled' %} bg-danger 
+                                    {% elif appt.status == 'completed' %} bg-primary 
+                                    {% endif %}">
+                                    {{ appt.status|title }}
+                                </span>
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between flex-wrap gap-2">
+                                {% if appt.status == 'booked' and not appt.has_treatment %}
+                                    <a href="{% url 'add_treatment' appt.id %}" class="btn btn-outline-success btn-sm treatment-btn">
+                                        <i class="fas fa-notes-medical me-1"></i> Add Treatment
+                                    </a>
+                                {% endif %}
+                                
+                                <a href="{% url 'doctor_appointment_detail' appt.id %}" class="btn btn-outline-primary btn-sm view-btn">
+                                    <i class="fas fa-eye me-1"></i> View Details
+                                </a>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No appointments found.</div>
+    {% endif %}
+</div>
+{% endblock %}

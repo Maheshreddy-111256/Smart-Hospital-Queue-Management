@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Doctor - View Patients{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #3f37c9;
+    --secondary: #4895ef;
+    --accent: #4cc9f0;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --muted: #6c757d;
+  }
+
+  .patient-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+
+  .search-container {
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: 50px;
+    border: 2px solid #dee2e6;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  .search-input:focus {
+    border-color: var(--secondary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.25);
+  }
+
+  .patient-card {
+    background: #fff;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: 0.3s;
+  }
+
+  .patient-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  }
+
+  .card-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f1f1;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--dark);
+  }
+
+  .card-body {
+    padding: 1rem 1.5rem;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .info-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .card-footer {
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    text-align: right;
+  }
+
+  .view-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .view-btn:hover {
+    background: var(--secondary);
+  }
+</style>
+
+<div class="container py-4">
+  <h2 class="text-center mb-4">Patients Under Your Care</h2>
+
+  <form method="get" class="search-container">
+    <input type="text" name="q" class="search-input" placeholder="Search by patient name or ID..." value="{{ query }}">
+  </form>
+
+  {% if patients %}
+  <div class="patient-grid">
+    {% for patient in patients %}
+    <div class="patient-card">
+      <div class="card-header">
+        👤 {{ patient.fullname }} 
+        <span class="badge bg-light text-primary float-end">ID: {{ patient.id }}</span>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <div class="info-label">Email</div>
+          <div class="info-value">{{ patient.email }}</div>
+        </div>
+        <div>
+          <div class="info-label">Phone</div>
+          <div class="info-value">{{ patient.phone }}</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="{% url 'doctor_patient_detail' patient.id %}" class="view-btn">View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-warning text-center mt-4">No patients found matching your search.</div>
+  {% endif %}
+</div>
+{% endblock %}

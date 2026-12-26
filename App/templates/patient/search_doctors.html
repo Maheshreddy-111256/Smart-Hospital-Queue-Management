@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+{% block title %}Search Doctors | MedConnect{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-header">
+        <h1 class="search-title">Find Your Doctor</h1>
+        <p class="search-subtitle">Search from our network of qualified healthcare professionals</p>
+    </div>
+
+    <form method="GET" class="search-form">
+        <div class="search-input-group">
+            <input type="text" name="q" class="search-input" 
+                    placeholder="Search by name, specialization or location" 
+                    value="{{ query }}" id="searchInput">
+            <button class="search-button" type="submit">
+                <span class="search-icon">🔍</span> Search
+            </button>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="specialization">Specialization:</label>
+                <select name="specialization" id="specialization" class="filter-select">
+                    <option value="">All Specializations</option>
+                    {% for spec in specializations %}
+                        <option value="{{ spec }}" {% if spec == selected_specialization %}selected{% endif %}>
+                            {{ spec }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="experience">Min Experience:</label>
+                <select name="experience" id="experience" class="filter-select">
+                    <option value="">Any</option>
+                    <option value="5" {% if min_experience == '5' %}selected{% endif %}>5+ years</option>
+                    <option value="10" {% if min_experience == '10' %}selected{% endif %}>10+ years</option>
+                    <option value="15" {% if min_experience == '15' %}selected{% endif %}>15+ years</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="fee">Max Fee:</label>
+                <select name="fee" id="fee" class="filter-select">
+                    <option value="">Any</option>
+                    <option value="500" {% if max_fee == '500' %}selected{% endif %}>Under ₹500</option>
+                    <option value="1000" {% if max_fee == '1000' %}selected{% endif %}>Under ₹1000</option>
+                    <option value="2000" {% if max_fee == '2000' %}selected{% endif %}>Under ₹2000</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    {% if doctors %}
+    <div class="doctors-grid">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <div class="doctor-image">
+                {% if doctor.user.profile_picture %}
+                    <img src="{{ doctor.user.profile_picture.url }}" alt="Dr. {{ doctor.user.fullname }}">
+                {% else %}
+                    <div class="doctor-avatar">{{ doctor.user.fullname|first|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="doctor-info">
+                <h3 class="doctor-name">Dr. {{ doctor.user.fullname }}</h3>
+                <p class="doctor-specialty">{{ doctor.specialization }}</p>
+                
+                <div class="doctor-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">📍</span>
+                        <span>{{ doctor.location }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">⏳</span>
+                        <span>{{ doctor.experience }} year of experience</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">💰</span>
+                        <span>₹{{ doctor.consultation_fee }}</span>
+                    </div>
+                </div>
+                
+                <div class="doctor-actions">
+                    <a href="{% url 'doctor_profile' doctor.id %}" class="profile-button">View Profile</a>
+                    <a href="{% url 'book_doctor' doctor.id %}" class="book-button">Book Now</a>                    
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <div class="no-results-icon">👨‍⚕️</div>
+        <h3>No doctors found</h3>
+        <p>Try adjusting your search filters or search for something different</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Basic search enhancement - focus on search input on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput && '{{ query }}') {
+        searchInput.focus();
+        searchInput.selectionStart = searchInput.selectionEnd = searchInput.value.length;
+    }
+    
+    // Auto-submit form when filter changes
+    const filterSelects = document.querySelectorAll('.filter-select');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+});
+</script>
+
+<style>
+/* Base Styles */
+.search-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.search-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.search-title {
+    font-size: 2.2rem;
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.search-subtitle {
+    color: #7f8c8d;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* Search Form */
+.search-form {
+    margin-bottom: 30px;
+}
+
+.search-input-group {
+    display: flex;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.search-input {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+}
+
+.search-button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 0 25px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+}
+
+.search-button:hover {
+    background-color: #2980b9;
+}
+
+.search-icon {
+    font-size: 1.1rem;
+}
+
+/* Filters */
+.filter-section {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    flex: 1;
+}
+
+.filter-group label {
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.filter-select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 0.95rem;
+    background-color: white;
+}
+
+/* Doctors Grid */
+.doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.doctor-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.doctor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.doctor-image {
+    width: 120px;
+    background-color: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.doctor-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.doctor-avatar {
+    width: 60px;
+    height: 60px;
+    background-color: #3498db;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.doctor-info {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.doctor-name {
+    margin: 0 0 5px 0;
+    color: #2c3e50;
+}
+
+.doctor-specialty {
+    margin: 0 0 15px 0;
+    color: #3498db;
+    font-weight: 500;
+}
+
+.doctor-meta {
+    margin-bottom: 20px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #34495e;
+    font-size: 0.9rem;
+}
+
+.meta-icon {
+    font-size: 1rem;
+}
+
+.doctor-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.profile-button, .book-button {
+    padding: 8px 15px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    text-align: center;
+    flex: 1;
+    transition: all 0.2s;
+}
+
+.profile-button {
+    background-color: white;
+    color: #3498db;
+    border: 1px solid #3498db;
+}
+
+.profile-button:hover {
+    background-color: #f0f8ff;
+}
+
+.book-button {
+    background-color: #2ecc71;
+    color: white;
+    border: 1px solid #2ecc71;
+}
+
+.book-button:hover {
+    background-color: #27ae60;
+}
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+.no-results-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.no-results h3 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.no-results p {
+    color: #7f8c8d;
+    margin-bottom: 20px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .search-input-group {
+        flex-direction: column;
+    }
+    
+    .search-button {
+        padding: 12px;
+        justify-content: center;
+    }
+    
+    .doctors-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .doctor-card {
+        flex-direction: column;
+    }
+    
+    .doctor-image {
+        width: 100%;
+        height: 150px;
+    }
+    
+    .doctor-avatar {
+        width: 80px;
+        height: 80px;
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-section {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .filter-group {
+        min-width: 100%;
+    }
+}
+</style>
+{% endblock %}

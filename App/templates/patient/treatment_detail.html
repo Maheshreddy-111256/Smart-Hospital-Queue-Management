@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block title %}Treatment Details | {{ treatment.appointment.patient.fullname }}{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #3498db;
+    --primary-light: #e8f4fc;
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --dark: #2c3e50;
+    --light: #ecf0f1;
+    --gray: #95a5a6;
+  }
+
+  .treatment-detail-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    color: var(--dark);
+    margin: 0;
+  }
+
+  .back-btn {
+    background: var(--gray);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .back-btn:hover {
+    background: #7f8c8d;
+    color: white;
+  }
+
+  .treatment-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .treatment-header {
+    padding: 1.5rem;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .treatment-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .treatment-meta {
+    flex: 1;
+  }
+
+  .treatment-patient {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .treatment-date {
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .treatment-body {
+    padding: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--light);
+  }
+
+  .treatment-content {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .treatment-footer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--light);
+  }
+
+  .footer-item {
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-label {
+    font-weight: 600;
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-value {
+    color: var(--dark);
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .treatment-header {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .treatment-icon {
+      margin-bottom: 1rem;
+    }
+  }
+</style>
+
+<div class="treatment-detail-container">
+  <div class="page-header">
+    <h1 class="page-title">Treatment Details</h1>
+    <a href="{% url 'patient_dashboard' %}" class="back-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+      </svg>
+      Back to Patient
+    </a>
+  </div>
+
+  <div class="treatment-card">
+    <div class="treatment-header">
+      <div class="treatment-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 5a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 5zm0 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+          <path d="M8 1a6 6 0 0 1 6 6c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l.5.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5l.5-.5h.79l.27-.27A5.99 5.99 0 0 1 2 7a6 6 0 0 1 6-6zm0 1a5 5 0 0 0-5 5c0 1.11.45 2.11 1.17 2.83l.28.28h6.9l.28-.28A4.99 4.99 0 0 0 13 7a5 5 0 0 0-5-5z"/>
+        </svg>
+      </div>
+      <div class="treatment-meta">
+        <div class="treatment-patient">{{ treatment.appointment.patient.fullname }}</div>
+        <div class="treatment-date">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+          </svg>
+          {{ treatment.date_added|date:"F j, Y" }}
+        </div>
+      </div>
+    </div>
+    
+    <div class="treatment-body">
+      <h3 class="section-title">Diagnosis</h3>
+      <div class="treatment-content">
+        {{ treatment.diagnosis }}
+      </div>
+      
+      <h3 class="section-title">Prescription</h3>
+      <div class="treatment-content">
+        {{ treatment.prescription|default:"No prescription provided" }}
+      </div>
+      
+      {% if treatment.notes %}
+      <h3 class="section-title">Treatment Notes</h3>
+      <div class="treatment-content">
+        {{ treatment.notes }}
+      </div>
+      {% endif %}
+      
+      <div class="treatment-footer">
+        <div class="footer-item">
+          <div class="footer-label">Patient</div>
+          <div class="footer-value">{{ treatment.appointment.patient.fullname }}</div>
+        </div>
+        <div class="footer-item">
+          <div class="footer-label">Doctor</div>
+          <div class="footer-value">Dr. {{ treatment.appointment.doctor.fullname }}</div>
+        </div>
+        <div class="footer-item">
+          <div class="footer-label">Appointment Date</div>
+          <div class="footer-value">{{ treatment.appointment.date|date:"M j, Y" }}</div>
+        </div>
+        <div class="footer-item">
+          <div class="footer-label">Time Slot</div>
+          <div class="footer-value">{{ treatment.appointment.slot }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

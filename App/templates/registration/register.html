@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Register | Doctor Appointment System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(13, 17, 23, 0.85);
+            z-index: 1;
+        }
+
+        .register-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+            margin: 0 1rem;
+        }
+
+        .register-card h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #4fc3f7;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .floating-placeholder {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #ccc;
+            pointer-events: none;
+            transition: all 0.3s;
+            background: transparent;
+            padding: 0 5px;
+        }
+
+        .form-group input:focus + .floating-placeholder,
+        .form-group input:not(:placeholder-shown) + .floating-placeholder {
+            top: -10px;
+            left: 10px;
+            font-size: 0.8rem;
+            color: #4fc3f7;
+            background: rgba(13, 17, 23, 0.9);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #4fc3f7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            background: #3ba8d8;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #aaa;
+        }
+
+        .login-link a {
+            color: #4fc3f7;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <h2><i class="fas fa-user-injured"></i> Patient Registration</h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" id="patient-name" name="fullname" placeholder=" " required>
+                <span class="floating-placeholder">Full Name</span>
+            </div>
+            <div class="form-group">
+                <input type="email" id="patient-email" name="email" placeholder=" " required>
+                <span class="floating-placeholder">Email</span>
+            </div>
+            <div class="form-group">
+                <input type="tel" id="patient-phone" name="phone" placeholder=" " required>
+                <span class="floating-placeholder">Phone Number</span>
+            </div>
+            <div class="form-group">
+                <input type="password" id="patient-password" name="password" placeholder=" " required minlength="8">
+                <span class="floating-placeholder">Password</span>
+            </div>
+            <input type="hidden" name="role" value="patient">
+            <button type="submit" class="btn-submit">Register</button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+        </div>
+    </div>
+</body>
+</html>

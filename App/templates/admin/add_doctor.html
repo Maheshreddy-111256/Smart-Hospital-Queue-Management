@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% block title %}Add Doctor | MedConnect{% endblock %}
+
+{% block content %}
+<style>
+    .form-container {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+    .form-header {
+        background: linear-gradient(135deg, #3f51b5, #2196f3);
+        color: white;
+        padding: 1.25rem 1.5rem;
+    }
+    .form-body {
+        padding: 1.5rem;
+    }
+    .input-group {
+        position: relative;
+    }
+    .password-toggle {
+        cursor: pointer;
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s;
+    }
+    .form-control:focus {
+        border-color: #3f51b5;
+        box-shadow: 0 0 0 0.25rem rgba(63, 81, 181, 0.1);
+    }
+    .hint-text {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    .btn-submit {
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .avatar-preview {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: #f5f5f5;
+        border: 3px solid #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin: 0 auto 1rem;
+    }
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .avatar-upload {
+        text-align: center;
+    }
+    .avatar-edit {
+        display: inline-block;
+        margin-top: 0.5rem;
+    }
+    @media (max-width: 768px) {
+        .form-body {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="form-container">
+        <div class="form-header">
+            <h2 class="mb-0 fw-bold">
+                <i class="bi bi-person-plus me-2"></i>Add New Doctor
+            </h2>
+            <p class="mb-0 opacity-75">Register a new medical professional</p>
+        </div>
+        
+        <div class="form-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Avatar Upload -->
+                <div class="avatar-upload mb-4">
+                    <div class="avatar-preview" id="avatarPreview">
+                        <img src="https://ui-avatars.com/api/?name=New+Doctor&background=3f51b5&color=fff" alt="Doctor Preview">
+                    </div>
+                    <div class="avatar-edit">
+                        <label for="avatarInput" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-camera me-1"></i> Upload Photo
+                        </label>
+                        <input type="file" id="avatarInput" name="avatar" accept="image/*" class="d-none">
+                    </div>
+                </div>
+                
+                <div class="row g-3">
+                    <!-- Personal Info -->
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="fullname" class="form-control" placeholder="Dr. Firstname Lastname" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@example.com" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" name="password" id="passwordField" class="form-control" required>
+                            <span class="password-toggle" id="togglePassword">
+                                <i class="bi bi-eye"></i>
+                            </span>
+                        </div>
+                        <div class="hint-text">Minimum 8 characters with letters and numbers</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+91 9876543210">
+                    </div>
+
+                    <!-- Professional Info -->
+                    <div class="col-md-6">
+                        <label class="form-label">Specialization <span class="text-danger">*</span></label>
+                        <select name="specialization" class="form-select" required>
+                            <option value="" disabled selected>Select specialization</option>
+                            <option>Cardiology</option>
+                            <option>Neurology</option>
+                            <option>Dermatology</option>
+                            <option>Pediatrics</option>
+                            <option>General Physician</option>
+                            <option value="other">Other (specify)</option>
+                        </select>
+                        <input type="text" name="other_specialization" class="form-control mt-2 d-none" placeholder="Please specify">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Experience (years) <span class="text-danger">*</span></label>
+                        <input type="number" name="experience" class="form-control" min="0" max="50" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Location <span class="text-danger">*</span></label>
+                        <input type="text" name="location" class="form-control" placeholder="City, State" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Practice/Hospital Name</label>
+                        <input type="text" name="practice_name" class="form-control" placeholder="Hospital or clinic name">
+                    </div>
+
+                    <!-- Availability -->
+                    <div class="col-md-6">
+                        <label class="form-label">Available Days</label>
+                        <select name="available_days" class="form-select" multiple>
+                            <option>Monday</option>
+                            <option>Tuesday</option>
+                            <option>Wednesday</option>
+                            <option>Thursday</option>
+                            <option>Friday</option>
+                            <option>Saturday</option>
+                            <option>Sunday</option>
+                        </select>
+                        <div class="hint-text">Hold Ctrl/Cmd to select multiple days</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Available Slots <span class="text-danger">*</span></label>
+                        <input type="text" name="available_slots" class="form-control" placeholder="e.g. 10:00,11:00,14:00" required>
+                        <div class="hint-text">Comma-separated time slots in 24-hour format (HH:MM)</div>
+                    </div>
+
+                    <!-- Other Info -->
+                    <div class="col-md-6">
+                        <label class="form-label">Qualifications</label>
+                        <input type="text" name="qualifications" class="form-control" placeholder="MD, MBBS, etc.">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Consultation Fee (₹) <span class="text-danger">*</span></label>
+                        <input type="number" name="consultation_fee" step="0.01" min="0" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2" placeholder="Full clinic/hospital address"></textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Bio</label>
+                        <textarea name="bio" class="form-control" rows="3" placeholder="Brief professional bio (optional)"></textarea>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="col-12 mt-4">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'manage_doctors' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-submit">
+                                <i class="bi bi-save me-1"></i> Save Doctor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password toggle visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const passwordField = document.getElementById('passwordField');
+        const icon = this.querySelector('i');
+        
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+
+    // Specialization selection
+    document.querySelector('select[name="specialization"]').addEventListener('change', function() {
+        const otherField = document.querySelector('input[name="other_specialization"]');
+        if (this.value === 'other') {
+            otherField.classList.remove('d-none');
+            otherField.required = true;
+        } else {
+            otherField.classList.add('d-none');
+            otherField.required = false;
+        }
+    });
+
+    // Avatar preview
+    document.getElementById('avatarInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatarPreview').querySelector('img').src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Time slot validation
+    document.querySelector('input[name="available_slots"]').addEventListener('blur', function() {
+        const slots = this.value.split(',');
+        const isValid = slots.every(slot => {
+            return /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(slot.trim());
+        });
+        
+        if (!isValid && this.value) {
+            alert('Please enter time slots in HH:MM format (24-hour), separated by commas');
+            this.focus();
+        }
+    });
+</script>
+{% endblock %}

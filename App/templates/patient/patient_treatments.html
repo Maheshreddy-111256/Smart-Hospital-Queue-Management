@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block title %}My Treatment History | MedConnect{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary: #009688;
+    --primary-light: #e0f2f1;
+    --success: #4caf50;
+    --success-light: #e8f5e9;
+    --warning: #ff9800;
+    --warning-light: #fff3e0;
+    --danger: #f44336;
+    --dark: #263238;
+    --light: #f5f5f5;
+    --gray: #607d8b;
+    --light-gray: #cfd8dc;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light);
+  }
+
+  .treatment-header {
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary), var(--success));
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.1);
+    margin: 3rem auto 2rem;
+    max-width: 1000px;
+    color: white;
+  }
+
+  .treatment-title {
+    font-size: 2.8rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .treatment-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.95;
+  }
+
+  .treatment-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .treatment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .treatment-card {
+    background: white;
+    border-left: 5px solid transparent;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    animation: slideFade 0.7s ease forwards;
+    transform: translateY(30px);
+    opacity: 0;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .treatment-card:hover {
+    transform: scale(1.02);
+  }
+
+  .treatment-card.completed { border-left-color: var(--success); }
+  .treatment-card.ongoing { border-left-color: var(--primary); }
+  .treatment-card.pending { border-left-color: var(--warning); }
+
+  @keyframes slideFade {
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .doctor-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--primary);
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .doctor-info {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .doctor-specialty {
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .treatment-date {
+    font-size: 0.9rem;
+    color: var(--gray);
+  }
+
+  .treatment-section {
+    margin-top: 1rem;
+  }
+
+  .treatment-section h4 {
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .treatment-content {
+    font-size: 0.95rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .treatment-status {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  .treatment-status.completed {
+    background: var(--success-light);
+    color: var(--success);
+  }
+  .treatment-status.ongoing {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .treatment-status.pending {
+    background: var(--warning-light);
+    color: var(--warning);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    margin-top: 3rem;
+  }
+
+  .primary-btn {
+    background: var(--primary);
+    color: white;
+    padding: 0.8rem 2.2rem;
+    border-radius: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 2rem;
+    transition: background 0.3s;
+  }
+
+  .primary-btn:hover {
+    background: #00796b;
+  }
+</style>
+
+
+  <h1 class="treatment-title">My Treatment History</h1>
+  <p class="treatment-subtitle">Review your complete medical journey including diagnoses, prescriptions, and doctor notes</p>
+
+
+<div class="treatment-container">
+  {% if treatments %}
+  <div class="treatment-grid">
+    {% for treatment in treatments %}
+    <div class="treatment-card {{ treatment.status }}">
+      <div class="doctor-avatar">
+        {% if treatment.appointment.doctor.doctorprofile.avatar %}
+          <img src="{{ treatment.appointment.doctor.doctorprofile.avatar.url }}" alt="Doctor Avatar">
+        {% else %}
+          {{ treatment.appointment.doctor.fullname|first|upper }}
+        {% endif %}
+      </div>
+      <div class="doctor-info">Dr. {{ treatment.appointment.doctor.fullname }}</div>
+      {% if treatment.appointment.doctor.doctorprofile.specialization %}
+      <div class="doctor-specialty">{{ treatment.appointment.doctor.doctorprofile.specialization }}</div>
+      {% endif %}
+      <div class="treatment-date">{{ treatment.date_added|date:"M d, Y" }}</div>
+
+      <div class="treatment-section">
+        <h4>Diagnosis</h4>
+        <div class="treatment-content">{{ treatment.diagnosis|default:"No diagnosis recorded" }}</div>
+      </div>
+
+      {% if treatment.prescription %}
+      <div class="treatment-section">
+        <h4>Prescription</h4>
+        <div class="treatment-content">{{ treatment.prescription }}</div>
+      </div>
+      {% endif %}
+
+      <div class="treatment-section">
+        <h4>Notes</h4>
+        <div class="treatment-content">{{ treatment.notes|default:"No additional notes" }}</div>
+      </div>
+
+      <div class="treatment-section">
+        <span class="treatment-status {{ treatment.status }}">{{ treatment.status|title }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No Treatment Records Found</h2>
+    <p>Your medical treatments, prescriptions, and doctor notes will appear here after your consultations.</p>
+    <a href="{% url 'new_booking' %}" class="primary-btn">➕ Book New Appointment</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

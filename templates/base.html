@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Doctor Appointment System{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+      :root {
+        --primary-color: #3498db;
+        --secondary-color: #2980b9;
+        --accent-color: #e74c3c;
+        --dark-color: #2c3e50;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .navbar {
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        background: linear-gradient(135deg, var(--dark-color), var(--secondary-color));
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: white !important;
+      }
+
+      .nav-link {
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        margin: 0 0.1rem;
+        border-radius: 0.25rem;
+        transition: all 0.3s ease;
+        color: white !important;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background-color: rgba(255,255,255,0.2);
+        transform: translateY(-2px);
+      }
+
+      .nav-link i {
+        margin-right: 5px;
+      }
+
+      .logout-btn {
+        background-color: var(--accent-color);
+        border-radius: 0.25rem;
+      }
+
+      .logout-btn:hover {
+        background-color: #c0392b;
+      }
+
+      footer {
+        background-color: var(--dark-color);
+        color: white;
+        text-align: center;
+        padding: 1rem 0;
+        margin-top: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="{% if request.session.user_role == 'patient' %}{% url 'patient_dashboard' %}{% elif request.session.user_role == 'doctor' %}{% url 'doctor_dashboard' %}{% elif request.session.user_role == 'admin' %}{% url 'admin_dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+          <i class="bi bi-heart-pulse me-2"></i>
+          DoctorApp
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            {% if request.session.user_role == 'admin' %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'manage_doctors' %}"><i class="bi bi-people"></i>Doctors</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin_view_patients' %}"><i class="bi bi-person-lines-fill"></i>Patients</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin_view_appointments' %}"><i class="bi bi-calendar-check"></i>Appointments</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin_view_feedbacks' %}"><i class="bi bi-chat-square-text"></i>Feedback</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'model_performance' %}"><i class="bi bi-cpu"></i>Model Info</a></li>
+
+            {% elif request.session.user_role == 'doctor' %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'doctor_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'view_profile' %}"><i class="bi bi-person-circle"></i>Profile</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'doctor_appointments' %}"><i class="bi bi-calendar-check"></i>Appointments</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'doctor_view_patients' %}"><i class="bi bi-people"></i>Patients</a></li>
+
+            {% elif request.session.user_role == 'patient' %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'patient_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'view_profile' %}"><i class="bi bi-person-circle"></i>Profile</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'new_booking' %}"><i class="bi bi-plus-circle"></i>New Booking</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'booking_history' %}"><i class="bi bi-clock-history"></i>History</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'search_doctors' %}"><i class="bi bi-search"></i>Find Doctor</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'patient_treatments' %}"><i class="bi bi-file-medical"></i>Treatments</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'predict_waiting_time' %}"><i class="bi bi-hourglass-split"></i>Wait Time</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'patient_feedbacks' %}"><i class="bi bi-chat-dots"></i>Feedback</a></li>
+
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i>Login</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'register' %}"><i class="bi bi-person-plus"></i>Register</a></li>
+            {% endif %}
+
+            {% if request.session.user_id %}
+              <li class="nav-item ms-2"><a class="nav-link logout-btn" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container my-4">
+      {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+      <div class="container">
+        <p class="mb-0">&copy; 2025 DoctorApp. All rights reserved. | Contact: 6304429648</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const currentUrl = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+          if (link.getAttribute('href') === currentUrl || currentUrl.startsWith(link.getAttribute('href'))) {
+            link.classList.add('active');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

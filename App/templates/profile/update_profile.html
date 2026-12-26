@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Update Profile{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Update Profile</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Common Fields for All Users -->
+                        <div class="mb-3">
+                            <label for="fullname" class="form-label">Full Name</label>
+                            <input type="text" id="fullname" name="fullname" value="{{ user.fullname }}" 
+                                    class="form-control {% if form.errors.fullname %}is-invalid{% endif %}" required>
+                            {% if form.errors.fullname %}
+                                <div class="invalid-feedback">
+                                    {{ form.errors.fullname.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" name="email" value="{{ user.email }}" 
+                                    class="form-control {% if form.errors.email %}is-invalid{% endif %}" required>
+                            {% if form.errors.email %}
+                                <div class="invalid-feedback">
+                                    {{ form.errors.email.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" value="{{ user.phone }}" 
+                                    class="form-control {% if form.errors.phone %}is-invalid{% endif %}" required>
+                            {% if form.errors.phone %}
+                                <div class="invalid-feedback">
+                                    {{ form.errors.phone.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Patient Specific Fields -->
+                        {% if user.role == 'patient' %}
+                        <div class="border-top pt-3 mt-3">
+                            <h5 class="text-muted">Patient Information</h5>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea id="address" name="address" rows="3" 
+                                            class="form-control {% if form.errors.address %}is-invalid{% endif %}">{{ profile.address }}</textarea>
+                                {% if form.errors.address %}
+                                    <div class="invalid-feedback">
+                                        {{ form.errors.address.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select id="gender" name="gender" class="form-select {% if form.errors.gender %}is-invalid{% endif %}">
+                                        <option value="">Select Gender</option>
+                                        <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
+                                        <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
+                                        <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Other</option>
+                                    </select>
+                                    {% if form.errors.gender %}
+                                        <div class="invalid-feedback">
+                                            {{ form.errors.gender.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="dob" class="form-label">Date of Birth</label>
+                                    <input type="date" id="dob" name="dob" value="{{ profile.date_of_birth|date:'Y-m-d' }}" 
+                                            class="form-control {% if form.errors.dob %}is-invalid{% endif %}">
+                                    {% if form.errors.dob %}
+                                        <div class="invalid-feedback">
+                                            {{ form.errors.dob.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Doctor Specific Fields -->
+                        {% elif user.role == 'doctor' %}
+                        <div class="border-top pt-3 mt-3">
+                            <h5 class="text-muted">Professional Information</h5>
+                            
+                            <div class="mb-3">
+                                <label for="specialization" class="form-label">Specialization</label>
+                                <input type="text" id="specialization" name="specialization" value="{{ profile.specialization }}" 
+                                        class="form-control {% if form.errors.specialization %}is-invalid{% endif %}">
+                                {% if form.errors.specialization %}
+                                    <div class="invalid-feedback">
+                                        {{ form.errors.specialization.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="location" class="form-label">Location</label>
+                                    <input type="text" id="location" name="location" value="{{ profile.location }}" 
+                                            class="form-control {% if form.errors.location %}is-invalid{% endif %}">
+                                    {% if form.errors.location %}
+                                        <div class="invalid-feedback">
+                                            {{ form.errors.location.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="fee" class="form-label">Consultation Fee</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" id="fee" name="fee" value="{{ profile.consultation_fee }}" 
+                                                class="form-control {% if form.errors.fee %}is-invalid{% endif %}" min="0" step="0.01">
+                                    </div>
+                                    {% if form.errors.fee %}
+                                        <div class="invalid-feedback">
+                                            {{ form.errors.fee.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'view_profile' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
